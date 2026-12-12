@@ -11,6 +11,7 @@ Group:		Networking/File transfer
 License:	GPLv2+
 Url:		https://filezilla-project.org/
 Source0:	https://download.filezilla-project.org/client/FileZilla_%{version}_src.tar.xz
+Patch0:		filezilla-3.72.1-wx34-aui.patch
 
 BuildRequires:	autoconf
 BuildRequires:	automake

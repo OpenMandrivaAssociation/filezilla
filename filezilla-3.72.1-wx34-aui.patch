@@ -1,0 +1,38 @@
+diff -ruN a/src/interface/aui_notebook_ex.cpp b/src/interface/aui_notebook_ex.cpp
+--- a/src/interface/aui_notebook_ex.cpp	2026-09-25 05:30:03.000000000 +0200
++++ b/src/interface/aui_notebook_ex.cpp	2026-12-12 23:08:13.554889425 +0100
+@@ -99,7 +99,7 @@
+ 		return art;
+ 	}
+ 
+-	virtual wxSize GetTabSize(wxDC& dc, wxWindow* wnd, const wxString& caption, const wxBitmapBundle& bitmap, bool active, int close_button_state, int* x_extent) override
++	virtual wxSize GetTabSize(wxReadOnlyDC& dc, wxWindow* wnd, const wxString& caption, const wxBitmapBundle& bitmap, bool active, int close_button_state, int* x_extent) override
+ 	{
+ 		wxSize size = TabArtBase::GetTabSize(dc, wnd, caption, bitmap, active, close_button_state, x_extent);
+ 
+@@ -131,7 +131,9 @@
+ 
+ 		if (tint.IsOk()) {
+ 
+-#if !defined(__WXGTK__) || !defined(wxHAS_NATIVE_TABART)
++// wxWidgets 3.3 replaced wxAuiDefaultTabArt with wxAuiFlatTabArt and
++// stopped exposing m_baseColour. Tint the tab after drawing it.
++#if (!defined(__WXGTK__) || !defined(wxHAS_NATIVE_TABART)) && !wxCHECK_VERSION(3, 3, 0)
+ 			wxColour const baseOrig = m_baseColour;
+ 			wxColour const activeOrig = m_activeColour;
+ 
+@@ -217,10 +219,11 @@
+ EVT_AUINOTEBOOK_DRAG_MOTION(wxID_ANY, wxAuiNotebookEx::OnTabDragMotion)
+ END_EVENT_TABLE()
+ 
+-void wxAuiNotebookEx::OnTabDragMotion(wxAuiNotebookEvent& evt)
++void wxAuiNotebookEx::OnTabDragMotion(wxAuiNotebookEvent&)
+ {
+-	wxAuiNotebook::OnTabDragMotion(evt);
+-
++	// wxWidgets 3.3 moves the tab in OnTabDragMotion(wxAuiTabCtrl*, int)
++	// after emitting this event. Calling that function from here recurses.
++	// The base class shows the dragged page itself.
+ 	int active = m_tabs.GetActivePage();
+ 	if (active != wxNOT_FOUND) {
+ 		m_curPage = active;
