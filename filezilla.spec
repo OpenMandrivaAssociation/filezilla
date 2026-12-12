@@ -6,7 +6,7 @@
 Summary:	Fast and reliable FTP client
 Name:		filezilla
 Version:	3.72.1
-Release:	1
+Release:	2
 Group:		Networking/File transfer
 License:	GPLv2+
 Url:		https://filezilla-project.org/
